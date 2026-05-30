@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>🎤 KStudio Pro | Karaokê Profissional com Pesquisa</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: radial-gradient(circle at 10% 20%, #0a0f1f, #03060f);
+      font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #f0f3fa;
+      min-height: 100vh;
+    }
+
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: #1a2340; border-radius: 10px; }
+    ::-webkit-scrollbar-thumb { background: #ff7b62; border-radius: 10px; }
+
+    /* glass navigation */
+    .glass-nav {
+      background: rgba(10, 16, 32, 0.7);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(255, 123, 98, 0.3);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .logo h1 {
+      font-size: 1.7rem;
+      background: linear-gradient(135deg, #FFB347, #FF6F61);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      letter-spacing: -0.5px;
+    }
+    .logo span { font-size: 0.8rem; color: #b9c3e6; }
+    .nav-links { display: flex; gap: 2rem; }
+    .nav-links a { color: #ccd6f0; text-decoration: none; font-weight: 500; transition: 0.2s; }
+    .nav-links a:hover { color: #ff8a6f; }
+
+    /* hero */
+    .hero-premium {
+      text-align: center;
+      padding: 1.8rem 1rem;
+      background: linear-gradient(120deg, #ff6f6133, #ffb34733);
+      margin: 1rem 2rem;
+      border-radius: 2rem;
+      backdrop-filter: blur(6px);
+    }
+    .hero-premium h2 { font-size: 2rem; font-weight: 700; }
+    .hero-premium p { opacity: 0.85; }
+
+    /* barra de pesquisa */
+    .search-bar {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 1.8rem;
+    }
+    .search-container {
+      background: rgba(20, 28, 48, 0.8);
+      backdrop-filter: blur(8px);
+      border-radius: 3rem;
+      padding: 0.2rem 0.2rem 0.2rem 1.5rem;
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid rgba(255, 123, 98, 0.5);
+      width: 100%;
+      max-width: 450px;
+    }
+    .search-container i {
+      color: #ff8a6f;
+      font-size: 1.1rem;
+    }
+    .search-container input {
+      background: transparent;
+      border: none;
+      padding: 0.8rem 1rem;
+      font-size: 1rem;
+      color: white;
+      width: 100%;
+      outline: none;
+    }
+    .search-container input::placeholder {
+      color: #b9c3e6aa;
+    }
+    .clear-search {
+      background: none;
+      border: none;
+      color: #b9c3e6;
+      cursor: pointer;
+      padding: 0 1rem;
+      font-size: 1rem;
+      transition: 0.2s;
+    }
+    .clear-search:hover { color: #ff6f61; }
+
+    /* main container */
+    .main-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 1.5rem 2rem;
+    }
+
+    /* catálogo cards */
+    .music-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      justify-content: center;
+      margin-bottom: 2.5rem;
+    }
+    .music-card {
+      background: rgba(18, 26, 48, 0.7);
+      backdrop-filter: blur(12px);
+      border-radius: 1.8rem;
+      padding: 1rem 1.2rem;
+      width: 210px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      border: 1px solid rgba(255, 123, 98, 0.3);
+      text-align: center;
+    }
+    .music-card.active {
+      background: linear-gradient(145deg, #2a2f4e, #1a1f3a);
+      border-left: 5px solid #ff6f61;
+      transform: translateY(-5px);
+      box-shadow: 0 20px 30px -12px rgba(255, 111, 97, 0.3);
+    }
+    .music-card i { font-size: 2.2rem; color: #ff8a6f; margin-bottom: 0.5rem; }
+    .music-card h3 { font-size: 1.2rem; margin: 0.2rem 0; }
+    .music-card p { font-size: 0.75rem; opacity: 0.7; }
+    .music-card.hidden {
+      display: none;
+    }
+
+    /* player studio */
+    .player-studio {
+      background: rgba(12, 18, 32, 0.85);
+      backdrop-filter: blur(20px);
+      border-radius: 2rem;
+      padding: 1.5rem;
+      margin: 1rem 0;
+      border: 1px solid rgba(255, 123, 98, 0.4);
+      box-shadow: 0 25px 40px -12px black;
+    }
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .btn-circle {
+      background: #272e4a;
+      border: none;
+      color: white;
+      width: 48px;
+      height: 48px;
+      border-radius: 60px;
+      font-size: 1.3rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .btn-circle:hover { background: #ff6f61; transform: scale(1.03); }
+    .progress-area {
+      flex: 2;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .progress-track {
+      flex: 1;
+      height: 6px;
+      background: #2f3a60;
+      border-radius: 10px;
+      cursor: pointer;
+      position: relative;
+    }
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #ffb347, #ff6f61);
+      border-radius: 10px;
+    }
+    .time-stamp { font-family: monospace; font-size: 0.85rem; }
+    .song-info { font-weight: 500; letter-spacing: -0.2px; }
+
+    /* letra profissional */
+    .lyrics-stage {
+      background: #03060fe0;
+      border-radius: 1.6rem;
+      padding: 1rem;
+      margin: 1.5rem 0;
+      max-height: 280px;
+      overflow-y: auto;
+      text-align: center;
+      font-size: 1.25rem;
+      font-weight: 500;
+    }
+    .lyric-line {
+      padding: 0.7rem 1rem;
+      margin: 0.3rem auto;
+      transition: all 0.2s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+      border-radius: 3rem;
+      color: #b9c6e6;
+      width: 90%;
+    }
+    .lyric-line.active {
+      background: #ff6f6140;
+      color: #fff5e6;
+      font-size: 1.4rem;
+      font-weight: bold;
+      text-shadow: 0 0 6px #ff8869;
+      transform: scale(1.02);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+
+    /* vocal station */
+    .vocal-station {
+      background: #0b1124;
+      border-radius: 1.5rem;
+      padding: 1rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .mic-control {
+      background: #2a3458;
+      border: none;
+      padding: 0.7rem 1.4rem;
+      border-radius: 2rem;
+      font-weight: bold;
+      color: white;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .mic-control.active {
+      background: #e65546;
+      box-shadow: 0 0 10px #ff6f61;
+    }
+    .score-metrics {
+      display: flex;
+      align-items: center;
+      gap: 1.2rem;
+      flex-wrap: wrap;
+    }
+    .meter-badge {
+      background: #1a2140;
+      padding: 0.3rem 1rem;
+      border-radius: 2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .vocal-meter {
+      width: 160px;
+      height: 8px;
+      background: #2a3458;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .vocal-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #ffb347, #ff6f61);
+      transition: width 0.07s linear;
+    }
+    .big-score {
+      font-size: 1.8rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #FFE0B5, #ffaa91);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .sync-badge { background: #262e50; border-radius: 20px; padding: 0.3rem 0.9rem; font-size: 0.8rem; }
+    .mic-status { font-size: 0.75rem; display: flex; align-items: center; gap: 5px; }
+
+    @media (max-width: 750px) {
+      .main-container { padding: 1rem; }
+      .hero-premium { margin: 0.5rem; }
+      .lyric-line { font-size: 1rem; width: 100%; }
+      .lyric-line.active { font-size: 1.2rem; }
+    }
+    footer { text-align: center; padding: 1.5rem; font-size: 0.7rem; opacity: 0.6; }
+    .btn-reset-score {
+      background: none;
+      border: 1px solid #ff6f6155;
+      padding: 5px 12px;
+      border-radius: 30px;
+      color: #ffaa91;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+<div class="glass-nav">
+  <div class="logo">
+    <h1><i class="fas fa-microphone-alt"></i> KStudio Pro</h1>
+    <span>karaokê inteligente • pesquisa + pontuação vocal</span>
+  </div>
+  <div class="nav-links">
+    <a href="#"><i class="fas fa-chart-line"></i> Desempenho</a>
+    <a href="#"><i class="fas fa-headphones"></i> Ao vivo</a>
+  </div>
+</div>
+
+<div class="hero-premium">
+  <h2><i class="fas fa-star-of-life"></i> Cante com precisão <i class="fas fa-music"></i></h2>
+  <p>Ative o microfone • ganhe pontos por intensidade e acerto rítmico das frases</p>
+</div>
+
+<div class="main-container">
+  <!-- BARRA DE PESQUISA -->
+  <div class="search-bar">
+    <div class="search-container">
+      <i class="fas fa-search"></i>
+      <input type="text" id="searchInput" placeholder="Pesquisar música ou artista..." autocomplete="off">
+      <button class="clear-search" id="clearSearchBtn" aria-label="Limpar"><i class="fas fa-times-circle"></i></button>
+    </div>
+  </div>
+
+  <!-- Catálogo de músicas formato karaokê (4 faixas) -->
+  <div class="music-grid" id="musicGrid"></div>
+
+  <!-- Player profissional -->
+  <div class="player-studio">
+    <div class="controls-row">
+      <button class="btn-circle" id="playPauseBtn"><i class="fas fa-play"></i></button>
+      <div class="progress-area">
+        <span class="time-stamp" id="currentTimeLabel">0:00</span>
+        <div class="progress-track" id="progressTrack">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <span class="time-stamp" id="durationLabel">0:00</span>
+      </div>
+      <div class="song-info" id="activeSongName">🎵 Selecione uma música</div>
+    </div>
+
+    <!-- Letra sincronizada profissional -->
+    <div class="lyrics-stage" id="lyricsContainer">
+      <div style="text-align:center; opacity:0.6">🎤 Escolha uma faixa e clique em play</div>
+    </div>
+
+    <!-- Área vocal e pontuação -->
+    <div class="vocal-station">
+      <button class="mic-control" id="micToggleBtn"><i class="fas fa-microphone"></i> Ativar microfone</button>
+      <div class="score-metrics">
+        <div class="meter-badge">
+          <i class="fas fa-waveform"></i>
+          <div class="vocal-meter"><div class="vocal-fill" id="voiceMeterFill"></div></div>
+        </div>
+        <div class="meter-badge">
+          <i class="fas fa-tachometer-alt"></i>
+          <span>SCORE</span>
+          <span class="big-score" id="totalScoreSpan">0</span>
+        </div>
+        <div class="sync-badge" id="syncBonusSpan"><i class="fas fa-clock"></i> sincronia +0</div>
+        <button class="btn-reset-score" id="resetScoreBtn"><i class="fas fa-undo-alt"></i> reset</button>
+      </div>
+      <div class="mic-status" id="micStatusMsg"><i class="fas fa-circle" style="color:#a0a0a0; font-size: 10px;"></i> Microfone inativo</div>
+    </div>
+  </div>
+  <footer>
+    🎙️ Score total = (volume 40% + sincronia frasal 60%) • Pesquise sua música favorita
+  </footer>
+</div>
+
+<script>
+  // ---------- BANCO DE MÚSICAS (KARAOKÊ PROFISSIONAL: instrumental + letra sincronizada) ----------
+  const SONGS = [
+    {
+      id: 0,
+      title: "Velvet Sky",
+      artist: "Instrumental Pop",
+      src: "https://www.learningcontainer.com/wp-content/uploads/2020/02/Kalimba.mp3",
+      durationEst: 248,
+      lyrics: [
+        { time: 0.0, text: "✨ Velvet sky, o dia caiu" },
+        { time: 9.2, text: "O vento sopra e o sonho subiu" },
+        { time: 18.5, text: "Abra seus olhos, cante sem medo" },
+        { time: 28.0, text: "A noite é sua, esse é o segredo" },
+        { time: 38.5, text: "O ritmo pulsando no peito" },
+        { time: 50.0, text: "Solte a voz, faça tudo perfeito" },
+        { time: 62.0, text: "Karaokê é celebração" },
+        { time: 74.0, text: "Mostre sua arte e coração" },
+        { time: 87.0, text: "Velvet Sky, chegou a vez" },
+        { time: 100.5, text: "Cante alto e brilhe dessa vez" },
+        { time: 114.0, text: "O microfone é seu aliado" },
+        { time: 129.0, text: "Sinta a emoção, vá além do pecado" },
+        { time: 145.0, text: "Aplauso imaginário ecoa" },
+        { time: 162.0, text: "Sua energia que ecoa" },
+        { time: 179.0, text: "Último verso com muito flow" },
+        { time: 196.0, text: "Velvet Sky, o show não acabou" },
+        { time: 215.0, text: "Até o fim da canção 🌙" },
+        { time: 235.0, text: "Velvet Sky, liberta a paixão!" }
+      ]
+    },
+    {
+      id: 1,
+      title: "Neon Dreams",
+      artist: "Synthwave",
+      src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3",
+      durationEst: 238,
+      lyrics: [
+        { time: 0.0, text: "🎆 Luzes na avenida, cor e fantasia" },
+        { time: 10.5, text: "Neon Dreams, a noite é melodia" },
+        { time: 21.0, text: "Vem dançar, sem olhar pra trás" },
+        { time: 33.0, text: "Você é a estrela, vai brilhar demais" },
+        { time: 45.0, text: "Batida eletrônica, pulseira acesa" },
+        { time: 58.0, text: "Solte o som, essa é a promessa" },
+        { time: 72.0, text: "Na pista de luz, todo mundo é rei" },
+        { time: 86.0, text: "Mostre sua voz, acredite no que sei" },
+        { time: 101.0, text: "Neon Dreams, sintonia total" },
+        { time: 117.0, text: "Inspire confiança, nível estelar" },
+        { time: 134.0, text: "Cada verso uma explosão de fé" },
+        { time: 150.0, text: "Cante e conquiste o microfone" },
+        { time: 167.0, text: "Toda noite pode ser campeã" },
+        { time: 185.0, text: "Neon Dreams, ultrapassando o som" },
+        { time: 205.0, text: "Última estrofe, vá com tudo então!" },
+        { time: 228.0, text: "🎤 Fim, mas o aplauso é seu!!" }
+      ]
+    },
+    {
+      id: 2,
+      title: "Golden Hour",
+      artist: "Acoustic Vibes",
+      src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
+      durationEst: 260,
+      lyrics: [
+        { time: 0.0, text: "☀️ Golden hour, luz do entardecer" },
+        { time: 12.0, text: "Respire fundo e deixe acontecer" },
+        { time: 24.5, text: "Cada nota é feita de emoção" },
+        { time: 36.0, text: "Sua voz tem o dom da canção" },
+        { time: 48.5, text: "O violão suave te acompanha" },
+        { time: 62.0, text: "Liberte a alma, nessa façanha" },
+        { time: 76.0, text: "O refrão vai ecoar no ar" },
+        { time: 90.0, text: "Faça o público vibrar" },
+        { time: 105.0, text: "Golden hour, momento de ouro" },
+        { time: 121.0, text: "O karaokê é seu tesouro" },
+        { time: 138.0, text: "Desafie os limites, cante alto" },
+        { time: 155.0, text: "Acordes doces, não há falta" },
+        { time: 173.0, text: "Aqueça o microfone com talento" },
+        { time: 192.0, text: "Seu nome ecoa no vento" },
+        { time: 212.0, text: "Última ponte, força e calor" },
+        { time: 234.0, text: "Golden Hour, brilho e esplendor ✨" }
+      ]
+    },
+    {
+      id: 3,
+      title: "RockStar Soul",
+      artist: "Rock Instrumental",
+      src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3",
+      durationEst: 252,
+      lyrics: [
+        { time: 0.0, text: "🤘 Guitarra elétrica, rasga o silêncio" },
+        { time: 10.0, text: "Sinta o poder, entre no consciência" },
+        { time: 22.0, text: "O palco é seu, queime a cidade" },
+        { time: 34.5, text: "Mostre garra e personalidade" },
+        { time: 47.0, text: "O microfone explode energia" },
+        { time: 60.0, text: "Cada grito é uma sinfonia" },
+        { time: 74.0, text: "Quebre as correntes, solte a voz" },
+        { time: 89.0, text: "Você é rockstar, todos a seus pós" },
+        { time: 105.0, text: "RockStar Soul, acorde o trovão" },
+        { time: 122.0, text: "Com seu canto, vibração no chão" },
+        { time: 140.0, text: "Bateria e baixo, groove letal" },
+        { time: 158.0, text: "Sua performance é fenomenal" },
+        { time: 177.0, text: "A plateia imaginária aplaude" },
+        { time: 197.0, text: "Vá até o fim, ninguém lhe atrapalha" },
+        { time: 218.0, text: "Último riff, entrega total" },
+        { time: 240.0, text: "RockStar Soul — você é imortal 🎸" }
+      ]
+    }
+  ];
+
+  // ----- DOM elements
+  const musicGrid = document.getElementById("musicGrid");
+  const playPauseBtn = document.getElementById("playPauseBtn");
+  const progressFill = document.getElementById("progressFill");
+  const progressTrack = document.getElementById("progressTrack");
+  const currentTimeLabel = document.getElementById("currentTimeLabel");
+  const durationLabel = document.getElementById("durationLabel");
+  const activeSongName = document.getElementById("activeSongName");
+  const lyricsContainer = document.getElementById("lyricsContainer");
+  const micToggleBtn = document.getElementById("micToggleBtn");
+  const voiceMeterFill = document.getElementById("voiceMeterFill");
+  const totalScoreSpan = document.getElementById("totalScoreSpan");
+  const syncBonusSpan = document.getElementById("syncBonusSpan");
+  const resetScoreBtn = document.getElementById("resetScoreBtn");
+  const micStatusMsg = document.getElementById("micStatusMsg");
+  const searchInput = document.getElementById("searchInput");
+  const clearSearchBtn = document.getElementById("clearSearchBtn");
+
+  // ----- Global state
+  let currentAudio = null;
+  let currentSongIndex = 0;
+  let isPlaying = false;
+  let currentLyrics = [];
+  let activeLineIndex = -1;
+  
+  // Microfone & pontuação inteligente
+  let mediaStream = null;
+  let audioCtx = null;
+  let source = null;
+  let analyser = null;
+  let micActive = false;
+  let volumeMeterInterval = null;
+  
+  // Scores
+  let currentVolumeScore = 0;
+  let totalEarnedSync = 0;
+  let totalPossibleSync = 0;
+  let currentSyncScore = 0;
+  let totalScore = 0;
+  
+  let phraseActive = false;
+  let currentPhraseBonus = 0;
+  let currentPhraseMaxBonus = 0;
+  let phraseListeningInterval = null;
+  
+  // helpers
+  function formatTime(sec) {
+    if (isNaN(sec)) return "0:00";
+    let mins = Math.floor(sec / 60);
+    let secs = Math.floor(sec % 60);
+    return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+  }
+
+  function renderLyrics(lyrics, activeIdx) {
+    if (!lyrics.length) { lyricsContainer.innerHTML = "<div style='text-align:center'>🎼 Letra não disponível</div>"; return; }
+    let html = '';
+    lyrics.forEach((line, idx) => {
+      let activeClass = (idx === activeIdx) ? 'active' : '';
+      html += `<div class="lyric-line ${activeClass}">${line.text}</div>`;
+    });
+    lyricsContainer.innerHTML = html;
+    if (activeIdx >= 0) {
+      const activeEl = document.querySelector('.lyric-line.active');
+      if (activeEl) activeEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }
+
+  function getCurrentVolumeRMS() {
+    if (!micActive || !analyser) return 0;
+    const dataArray = new Uint8Array(analyser.frequencyBinCount);
+    analyser.getByteTimeDomainData(dataArray);
+    let sum = 0;
+    for (let i = 0; i < dataArray.length; i++) {
+      let v = (dataArray[i] - 128) / 128;
+      sum += v * v;
+    }
+    let rms = Math.sqrt(sum / dataArray.length);
+    return Math.min(1, rms);
+  }
+
+  function updateVolumeScoreLoop() {
+    if (!micActive) {
+      voiceMeterFill.style.width = "0%";
+      return;
+    }
+    let rms = getCurrentVolumeRMS();
+    let volPercent = Math.min(100, Math.floor(rms * 180));
+    voiceMeterFill.style.width = `${volPercent}%`;
+    currentVolumeScore = Math.min(100, Math.floor(rms * 130));
+    updateTotalScore();
+  }
+  
+  function updateTotalScore() {
+    let newTotal = Math.floor((currentVolumeScore * 0.4) + (currentSyncScore * 0.6));
+    totalScore = Math.min(100, newTotal);
+    totalScoreSpan.innerText = totalScore;
+  }
+  
+  function commitPhraseBonus() {
+    if (activeLineIndex >= 0 && currentPhraseMaxBonus > 0) {
+      let phraseEarned = currentPhraseBonus;
+      totalEarnedSync += phraseEarned;
+      totalPossibleSync += currentPhraseMaxBonus;
+      if (totalPossibleSync === 0) currentSyncScore = 0;
+      else currentSyncScore = Math.floor((totalEarnedSync / totalPossibleSync) * 100);
+      if (currentSyncScore > 100) currentSyncScore = 100;
+      updateTotalScore();
+      syncBonusSpan.innerHTML = `<i class="fas fa-clock"></i> sincronia +${currentSyncScore}`;
+    }
+    currentPhraseBonus = 0;
+  }
+  
+  function finishPhraseScoring() {
+    if (phraseListeningInterval) clearInterval(phraseListeningInterval);
+    phraseListeningInterval = null;
+    phraseActive = false;
+  }
+  
+  function startPhraseScoring(lineIdx) {
+    if (phraseListeningInterval) clearInterval(phraseListeningInterval);
+    if (lineIdx < 0 || !currentLyrics[lineIdx]) return;
+    phraseActive = true;
+    currentPhraseBonus = 0;
+    const nextTime = (lineIdx + 1 < currentLyrics.length) ? currentLyrics[lineIdx+1].time : (currentAudio?.duration || 300);
+    const durationPhrase = Math.max(1.5, nextTime - currentLyrics[lineIdx].time);
+    currentPhraseMaxBonus = Math.min(40, Math.floor(durationPhrase * 2.5));
+    
+    phraseListeningInterval = setInterval(() => {
+      if (!micActive || !phraseActive || !currentAudio || currentAudio.paused) return;
+      let rms = getCurrentVolumeRMS();
+      if (rms > 0.08) {
+        let increment = Math.min(5, Math.floor(rms * 18));
+        currentPhraseBonus = Math.min(currentPhraseMaxBonus, currentPhraseBonus + increment);
+        let tempEarned = totalEarnedSync + currentPhraseBonus;
+        let tempPossible = totalPossibleSync + currentPhraseMaxBonus;
+        let tempSync = tempPossible === 0 ? 0 : Math.floor((tempEarned / tempPossible) * 100);
+        if (tempSync > 100) tempSync = 100;
+        syncBonusSpan.innerHTML = `<i class="fas fa-clock"></i> sincronia +${tempSync}`;
+      }
+    }, 280);
+  }
+  
+  function resetAllScores() {
+    currentVolumeScore = 0;
+    totalEarnedSync = 0;
+    totalPossibleSync = 0;
+    currentSyncScore = 0;
+    totalScore = 0;
+    totalScoreSpan.innerText = "0";
+    syncBonusSpan.innerHTML = `<i class="fas fa-clock"></i> sincronia +0`;
+    voiceMeterFill.style.width = "0%";
+    if (phraseListeningInterval) clearInterval(phraseListeningInterval);
+    phraseActive = false;
+  }
+
+  function updateLyricByTime(currentTime) {
+    if (!currentLyrics.length) return;
+    let newIndex = -1;
+    for (let i = 0; i < currentLyrics.length; i++) {
+      if (currentTime >= currentLyrics[i].time) newIndex = i;
+      else break;
+    }
+    if (newIndex !== activeLineIndex) {
+      if (activeLineIndex !== -1) {
+        commitPhraseBonus();
+        finishPhraseScoring();
+      }
+      activeLineIndex = newIndex;
+      renderLyrics(currentLyrics, activeLineIndex);
+      if (activeLineIndex !== -1) startPhraseScoring(activeLineIndex);
+    }
+  }
+  
+  function loadSong(index) {
+    if (currentAudio) { currentAudio.pause(); currentAudio = null; }
+    const song = SONGS[index];
+    currentSongIndex = index;
+    currentAudio = new Audio(song.src);
+    currentLyrics = song.lyrics;
+    activeLineIndex = -1;
+    renderLyrics(currentLyrics, -1);
+    activeSongName.innerText = `${song.title} · ${song.artist}`;
+    currentAudio.addEventListener('loadedmetadata', () => {
+      durationLabel.innerText = formatTime(currentAudio.duration);
+    });
+    currentAudio.addEventListener('timeupdate', () => {
+      if (currentAudio) {
+        const percent = (currentAudio.currentTime / currentAudio.duration) * 100;
+        progressFill.style.width = `${percent}%`;
+        currentTimeLabel.innerText = formatTime(currentAudio.currentTime);
+        updateLyricByTime(currentAudio.currentTime);
+      }
+    });
+    currentAudio.addEventListener('ended', () => {
+      isPlaying = false;
+      playPauseBtn.innerHTML = '<i class="fas fa-play"></i>';
+      commitPhraseBonus();
+      finishPhraseScoring();
+    });
+    if (isPlaying) currentAudio.play().catch(e=>console.log);
+    progressFill.style.width = '0%';
+    currentTimeLabel.innerText = "0:00";
+    resetAllScores();
+  }
+
+  function selectMusic(index) {
+    loadSong(index);
+    updateActiveCardVisual();
+  }
+  
+  function updateActiveCardVisual() {
+    document.querySelectorAll('.music-card').forEach((card, i) => {
+      if (i === currentSongIndex) card.classList.add('active');
+      else card.classList.remove('active');
+    });
+  }
+  
+  // ---------- PESQUISA ----------
+  function filterSongs() {
+    const term = searchInput.value.trim().toLowerCase();
+    const cards = document.querySelectorAll('.music-card');
+    let anyVisible = false;
+    cards.forEach((card, idx) => {
+      const song = SONGS[idx];
+      const match = term === '' || song.title.toLowerCase().includes(term) || song.artist.toLowerCase().includes(term);
+      if (match) {
+        card.classList.remove('hidden');
+        anyVisible = true;
+      } else {
+        card.classList.add('hidden');
+        if (idx === currentSongIndex && term !== '') {
+          // Se a música ativa foi ocultada, precisamos selecionar a primeira visível
+        }
+      }
+    });
+    if (term !== '' && anyVisible) {
+      const firstVisible = document.querySelector('.music-card:not(.hidden)');
+      if (firstVisible) {
+        const firstIndex = Array.from(musicGrid.children).indexOf(firstVisible);
+        if (firstIndex !== currentSongIndex && firstIndex !== -1) {
+          selectMusic(firstIndex);
+        }
+      }
+    } else if (term === '') {
+      // garantia que a música atual permaneça selecionada visualmente
+      updateActiveCardVisual();
+    }
+  }
+  
+  function buildMusicCatalog() {
+    musicGrid.innerHTML = '';
+    SONGS.forEach((song, idx) => {
+      const card = document.createElement('div');
+      card.className = 'music-card';
+      if (idx === currentSongIndex) card.classList.add('active');
+      card.innerHTML = `<i class="fas fa-microphone-alt"></i><h3>${song.title}</h3><p>${song.artist}</p><small><i class="fas fa-headphones"></i> Karaokê</small>`;
+      card.addEventListener('click', () => selectMusic(idx));
+      musicGrid.appendChild(card);
+    });
+    filterSongs(); // aplicar filtro inicial
+  }
+  
+  function togglePlayPause() {
+    if (!currentAudio) { selectMusic(0); return; }
+    if (isPlaying) {
+      currentAudio.pause();
+      playPauseBtn.innerHTML = '<i class="fas fa-play"></i>';
+    } else {
+      currentAudio.play().catch(e=>alert("Clique novamente para tocar (autoplay bloqueado)"));
+      playPauseBtn.innerHTML = '<i class="fas fa-pause"></i>';
+    }
+    isPlaying = !isPlaying;
+  }
+  
+  async function initMicrophone() {
+    if (micActive) { closeMicrophone(); return; }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      mediaStream = stream;
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 256;
+      source = audioCtx.createMediaStreamSource(stream);
+      source.connect(analyser);
+      if (audioCtx.state === 'suspended') await audioCtx.resume();
+      micActive = true;
+      micToggleBtn.classList.add('active');
+      micToggleBtn.innerHTML = '<i class="fas fa-microphone-slash"></i> Desativar';
+      micStatusMsg.innerHTML = '<i class="fas fa-circle" style="color:#2ecc71;"></i> Mic ativo • cante para pontuar';
+      if (volumeMeterInterval) clearInterval(volumeMeterInterval);
+      volumeMeterInterval = setInterval(() => updateVolumeScoreLoop(), 150);
+    } catch(e) {
+      micStatusMsg.innerHTML = '❌ Permissão negada';
+      micActive = false;
+    }
+  }
+  
+  function closeMicrophone() {
+    if (volumeMeterInterval) clearInterval(volumeMeterInterval);
+    if (source) source.disconnect();
+    if (analyser) analyser.disconnect();
+    if (audioCtx) audioCtx.close();
+    if (mediaStream) mediaStream.getTracks().forEach(t=>t.stop());
+    micActive = false;
+    micToggleBtn.classList.remove('active');
+    micToggleBtn.innerHTML = '<i class="fas fa-microphone"></i> Ativar microfone';
+    micStatusMsg.innerHTML = '<i class="fas fa-circle" style="color:#a0a0a0;"></i> Microfone inativo';
+    voiceMeterFill.style.width = "0%";
+    currentVolumeScore = 0;
+    updateTotalScore();
+  }
+  
+  // Eventos
+  progressTrack.addEventListener('click', (e) => {
+    if (!currentAudio) return;
+    const rect = progressTrack.getBoundingClientRect();
+    const percent = (e.clientX - rect.left) / rect.width;
+    currentAudio.currentTime = percent * currentAudio.duration;
+  });
+  playPauseBtn.addEventListener('click', togglePlayPause);
+  micToggleBtn.addEventListener('click', initMicrophone);
+  resetScoreBtn.addEventListener('click', () => {
+    resetAllScores();
+    totalEarnedSync = 0; totalPossibleSync = 0; currentSyncScore = 0;
+    updateTotalScore();
+    syncBonusSpan.innerHTML = `<i class="fas fa-clock"></i> sincronia +0`;
+  });
+  searchInput.addEventListener('input', filterSongs);
+  clearSearchBtn.addEventListener('click', () => {
+    searchInput.value = '';
+    filterSongs();
+  });
+  
+  buildMusicCatalog();
+  selectMusic(0);
+</script>
+</body>
+</html>
